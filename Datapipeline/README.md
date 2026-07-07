@@ -1,0 +1,1 @@
+This branch is used to save the data pipelines which are used to encode the raw data sets into vectors, which will be further used for thought vectors training. 
