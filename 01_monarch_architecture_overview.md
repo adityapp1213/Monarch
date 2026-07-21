@@ -4,7 +4,7 @@ Monarch is a thought-grounded multimodal architecture. It is not a normal token-
 
 ```text
 raw multimodal data
-→ open multimodal encoder
+→ frozen `nvidia/omni-embed-nemotron-3b` encoder
 → adapter into Monarch space
 → Thought Transformer
 → ThoughtVector
@@ -33,8 +33,8 @@ This separation is the core difference.
 ```text
 Text / Image / Audio / Video / Document Chunk
         ↓
-Open Multimodal Encoder
-example: Omi-3B / Omni-Embed-Nemotron-style model
+Frozen Multimodal Encoder
+nvidia/omni-embed-nemotron-3b
         ↓
 Native encoder vector e
 example: e ∈ R^2048
@@ -81,7 +81,7 @@ The Reasoning Transformer is a fixed six-layer stack executed exactly once per f
 w1 → layer 1 → layer 2 → ... → layer 6 → h*
 ```
 
-This is ordinary transformer depth, not recurrence. Layers have separate parameters; the model does not feed `h*` back through the same backbone, run an adaptive halt loop, or re-retrieve memory during reasoning in v1.
+This is ordinary transformer depth, not recurrence. Layers have separate parameters; the model does not feed `h*` back through the same backbone, run an adaptive halt loop, or re-retrieve memory during reasoning.
 
 ---
 
@@ -165,7 +165,7 @@ m_sem ∈ R^1536
 m_epi ∈ R^1536
 ```
 
-An episode may compress several source states, but its stored value is projected back to `1536` dimensions before it is written. Memory Fusion therefore always receives `[m_sem ; m_epi] ∈ R^3072`.
+An episode compresses the reasoned state, pooled output state, assessment, and quality estimate directly into a stored `1536`-d value. Memory Fusion therefore always receives `[m_sem ; m_epi] ∈ R^3072`.
 
 Memory keys use a shared learned retrieval space. The Query Head produces normalized keys for both lookup and episodic writes:
 
@@ -310,5 +310,5 @@ This version fixes the previous issues:
 - BoundedSelfUpdate initializes alpha to a small value to prevent early self drift.
 - A learned `blank_self ∈ R^1536` initializes new users and sessions with no history.
 - `experience_vector` is explicitly defined.
-- Reasoning is one pass through a fixed-depth transformer stack in v1; no recursive/recurrent loop or halt controller is part of the current build.
+- Reasoning is one pass through a fixed-depth transformer stack; no recursive/recurrent loop or halt controller is part of Monarch v2.
 - QualityHead remains in the architecture but requires a defined training signal before being trusted.

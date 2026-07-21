@@ -1,6 +1,6 @@
 # Monarch Reasoning Transformer v2
 
-The current v1 architecture uses a normal transformer for reasoning.
+The current Monarch v2 architecture uses a standard transformer for reasoning.
 
 Decision lock:
 
@@ -10,7 +10,7 @@ through one fixed-depth transformer stack
 currently six distinct layers
 ```
 
-“One transformer” does not mean one physical transformer layer. It means one standard transformer module, containing a fixed stack of layers, invoked once. There is no weight-tied recurrence, adaptive pass count, ACT halt gate, or reasoning-time re-retrieval loop in v1.
+“One transformer” does not mean one physical transformer layer. It means one standard transformer module, containing a fixed stack of layers, invoked once. There is no weight-tied recurrence, adaptive pass count, ACT halt gate, or reasoning-time re-retrieval loop.
 
 Old recursive idea:
 
@@ -18,7 +18,7 @@ Old recursive idea:
 h0 → h1 → h2 → h3 → ... → h*
 ```
 
-Current v1 decision:
+Current Monarch v2 decision:
 
 ```text
 w1 → Reasoning Transformer → h*
@@ -98,7 +98,7 @@ The reasoning block can then use:
 workspace meaning + token sequence
 ```
 
-For the simplest v1 implementation, use only `w1`.
+For the initial implementation, use only `w1`.
 
 ## Input 3 — Assessment signals
 
@@ -112,7 +112,7 @@ importance
 social
 ```
 
-In v1, these can condition the workspace before reasoning or be passed to a quality/output-conditioning layer.
+These can condition the workspace before reasoning or be passed to a quality/output-conditioning layer.
 
 They do not need to control a recursive loop yet.
 
@@ -120,7 +120,7 @@ They do not need to control a recursive loop yet.
 
 # What happens inside?
 
-Clean v1 version:
+Locked implementation:
 
 ```text
 h* = ReasoningTransformer(w1)
@@ -249,7 +249,7 @@ hard problem → deeper reasoning
 
 ---
 
-# Why v1 should not use recursion
+# Why Monarch v2 does not use recursion
 
 A normal transformer is better for the first build because it is:
 
@@ -278,7 +278,7 @@ Since the QualityHead training signal is not fully defined yet, recursion would 
 
 ---
 
-# Current v1 implementation
+# Current implementation
 
 ```python
 class ReasoningTransformer(nn.Module):
@@ -347,7 +347,7 @@ Shared Transformer Backbone
 
 This saves parameters.
 
-But for implementation clarity, v1 can use two modules:
+For implementation clarity, Monarch v2 can use two modules:
 
 ```text
 ThoughtTransformer
@@ -358,7 +358,7 @@ Warm-start the reasoning module from the thought module if useful.
 
 ---
 
-# Separate future research option (not part of v1)
+# Separate future research option (not part of Monarch v2)
 
 Later, after the QualityHead is trained and reliable:
 

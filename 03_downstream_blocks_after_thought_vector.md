@@ -371,7 +371,7 @@ m_epi ∈ R^1536
 [m_sem ; m_epi] ∈ R^3072
 ```
 
-Episode compression must output `1536` dimensions. If a future storage format keeps 768-d episode values, retrieval must apply a learned `768 → 1536` projection before this block.
+Episode compression must output `1536` dimensions. The current design does not store `768`-d episode values.
 
 ## What this means
 
@@ -709,7 +709,7 @@ damage geometry
 
 # Block 10 — Reasoning Transformer
 
-Current v1 decision:
+Current Monarch v2 decision:
 
 ```text
 w1 → Reasoning Transformer → h*
@@ -717,7 +717,7 @@ w1 → Reasoning Transformer → h*
 
 This means one forward pass through a fixed six-layer transformer stack. It is not one physical layer, and it is not a recursive/recurrent loop. Each layer has its own parameters and runs once.
 
-Explicit v1 non-features:
+Explicit non-features:
 
 ```text
 no repeated weight-tied backbone passes
@@ -752,7 +752,7 @@ Formula:
 h* = ReasoningTransformer(w1)
 ```
 
-This is easier to implement and train than recurrence and is the locked v1 design.
+This is easier to implement and train than recurrence and is the locked Monarch v2 design.
 
 ---
 
@@ -774,7 +774,7 @@ Formula:
 final_quality = sigmoid(f_quality(h*))
 ```
 
-Current role in v1:
+Current role:
 
 ```text
 confidence / quality estimator only
@@ -876,7 +876,7 @@ Deduplication must not scan all keys.
 Use the top-k HNSW neighbors already returned by episodic retrieval:
 
 ```text
-if max cosine(t_norm, topk_episode_keys) > dedup_threshold:
+if max cosine(q_norm, topk_episode_keys) > dedup_threshold:
     update existing episode
 else:
     write new episode
@@ -887,7 +887,7 @@ Store:
 ```text
 episode = {
   key: q.detach(),
-  value: f_compress([h* ; output_embedding]),
+  value: f_episode([h* ; output_embedding ; assessment ; final_quality]),
   metadata: {
     importance,
     timestamp,
@@ -901,13 +901,13 @@ episode = {
 Important:
 
 ```text
-f_compress = learned projection MLP
+f_episode = learned projection MLP
 ```
 
 Example:
 
 ```text
-[h* ; output_embedding] → 1536-d episode value
+[h* ; output_embedding ; assessment ; final_quality] → 1536-d episode value
 ```
 
 ---
@@ -1022,7 +1022,7 @@ logits = LMHead(h*)
 Episodic Write
 dedup via top-k HNSW neighbors
 key = q.detach()
-value = f_compress([h* ; output_embedding])
+value = f_episode([h* ; output_embedding ; assessment ; final_quality])
         ↓
 Bounded Self Update
 x_exp = f_exp([t ; h* ; output_embedding ; a ; final_quality])
