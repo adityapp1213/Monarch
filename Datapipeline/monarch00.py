@@ -12,13 +12,13 @@ Original file is located at
 
 import torch
 
-!nvidia-smi
+# !nvidia-smi
 
 """# **Loading up nvidia/omni-embed-nemotron-3b**
 # using SentenceTransformer
 """
 
-!pip install -q -U sentence-transformers qwen-omni-utils
+# !pip install -q -U sentence-transformers qwen-omni-utils
 
 import torch
 from sentence_transformers import SentenceTransformer
