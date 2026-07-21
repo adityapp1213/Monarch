@@ -8,7 +8,7 @@ The complete path is:
 
 ```text
 raw multimodal input
-→ open multimodal encoder
+→ frozen `nvidia/omni-embed-nemotron-3b` encoder
 → native 2048-d embedding
 → 1536-d Input Adapter
 → Thought Transformer
@@ -31,7 +31,7 @@ encoder space: 2048 dimensions
 Monarch space: 1536 dimensions
 ```
 
-The 2048-d width is native to the current Omni-Embed encoder. All internal Monarch states use 1536 dimensions.
+The 2048-d width is native to `nvidia/omni-embed-nemotron-3b`. All internal Monarch states use 1536 dimensions.
 
 ---
 
@@ -62,9 +62,9 @@ The raw input first goes to the external multimodal encoder.
 
 ---
 
-# Block 1 — Open multimodal encoder
+# Block 1 — Frozen multimodal encoder
 
-The current encoder is an open/local Omni-Embed-Nemotron-style model.
+The current encoder is the local `nvidia/omni-embed-nemotron-3b` model and remains frozen during compact Monarch training.
 
 Its job is:
 
@@ -613,7 +613,7 @@ w1 ≈ damage geometry + failure implications + safe action sequence
 
 # Block 14 — Fixed-depth Reasoning Transformer
 
-This is the current locked v1 reasoning design:
+This is the current locked Monarch v2 reasoning design:
 
 ```text
 w1
@@ -696,7 +696,7 @@ Formula:
 final_quality = sigmoid(f_quality(h*))
 ```
 
-In v1 this is diagnostic only.
+In the current implementation this is diagnostic only.
 
 It does not:
 
@@ -845,7 +845,7 @@ The self vector is bounded runtime state. It is not a replacement for semantic o
 ```text
 Raw text / image / audio / video / document
         ↓
-Open Omni-Embed-style Multimodal Encoder
+Frozen nvidia/omni-embed-nemotron-3b Multimodal Encoder
         ↓
 Native embedding e ∈ R^2048
         ↓

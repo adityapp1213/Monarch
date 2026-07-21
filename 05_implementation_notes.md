@@ -452,7 +452,7 @@ class ReasoningTransformer(nn.Module):
         return self.norm(h)
 ```
 
-This is one forward pass through a fixed-depth stack in v1, not a recursive/recurrent loop. `n_layers=6` means six distinct layers, not six applications of shared weights.
+This is one forward pass through a fixed-depth stack, not a recursive/recurrent loop. `n_layers=6` means six distinct layers, not six applications of shared weights.
 
 ---
 

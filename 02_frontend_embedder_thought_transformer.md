@@ -4,7 +4,7 @@ This document covers the first part of Monarch:
 
 ```text
 raw data
-→ open multimodal encoder
+→ frozen `nvidia/omni-embed-nemotron-3b` encoder
 → native embedding
 → input adapter
 → Thought Transformer
@@ -39,9 +39,9 @@ The raw input is not fed directly into Monarch. It first passes through a founda
 
 ---
 
-# Block 1 — Open multimodal encoder
+# Block 1 — Frozen multimodal encoder
 
-The current local/open replacement for Gemini-style embedding is assumed to be an open multimodal embedding model such as Omi-3B / Omni-Embed-Nemotron-style encoder.
+The current local multimodal encoder is `nvidia/omni-embed-nemotron-3b`. It is frozen while the compact Monarch model is trained.
 
 Its job:
 
@@ -94,13 +94,15 @@ Recommended file layout:
 Monarch/
   embeddings/
     general/
-      embeddings_000001.npy
-      metadata_000001.jsonl
-      manifest.json
-    math/
-    physics/
-    chemistry/
-    biology/
+      wikipedia/
+        embeddings_00001.npy
+        metadata.jsonl
+        manifest.json
+        _SUCCESS
+    math/<dataset_name>/
+    physics/<dataset_name>/
+    chemistry/<dataset_name>/
+    biology/<dataset_name>/
 ```
 
 Recommended dtype:
@@ -317,7 +319,7 @@ A tokenizer outputs integers:
 "broken bridge" → [4821, 1938]
 ```
 
-The open multimodal encoder outputs semantic vectors:
+The frozen multimodal encoder outputs semantic vectors:
 
 ```text
 image + text → [0.12, -1.08, ...]
